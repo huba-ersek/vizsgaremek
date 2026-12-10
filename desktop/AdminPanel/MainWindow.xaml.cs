@@ -1,7 +1,9 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Storage;
+using System.Data.Entity.Core.Common.CommandTrees.ExpressionBuilder;
 using System.IO;
+using System.Reflection;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
@@ -79,7 +81,41 @@ namespace AdminPanel
             });
         }
 
-        private void SetColumns(string[] names)
+        private void SetIntoTable(UIElement element, int row, int col)
+        {
+            MainTable.Children.Add(element);
+            Grid.SetRow(element, row);
+            Grid.SetColumn(element, col);
+        }
+
+        private void SetRow(int row, object item, PropertyInfo[] props)
+        {
+            foreach (var (col, prop) in props.Index())
+            {
+                object? value = prop.GetValue(item);
+                var label = new Label
+                {
+                    Content = value?.ToString() ?? string.Empty,
+                    BorderBrush = Brushes.Black,
+                    BorderThickness = new Thickness(1),
+                };
+                SetIntoTable(label, row, col);
+            }
+        }
+
+        private void SetRows(IEnumerable<object> items, PropertyInfo[] props)
+        {
+            foreach (var (row, item) in items.Index())
+            {
+                MainTable.RowDefinitions.Add(new RowDefinition
+                {
+                    Height = new GridLength(1, GridUnitType.Auto),
+                });
+                SetRow(row + 1, item, props);
+            }
+        }
+
+        private void SetColumns(IEnumerable<string> names)
         {
             foreach (var (idx, name) in names.Index())
             {
@@ -94,9 +130,7 @@ namespace AdminPanel
                     BorderBrush = Brushes.Black,
                     BorderThickness = new Thickness(1),
                 };
-                MainTable.Children.Add(label);
-                Grid.SetRow(label, 0);
-                Grid.SetColumn(label, idx);
+                SetIntoTable(label, 0, idx);
             }
         }
 
@@ -105,9 +139,11 @@ namespace AdminPanel
             ResetTable();
             using var ctx = new FitnessContext();
             var set = ctx.GetSetByTableName(tableName) ?? throw new InvalidDataException("unknown table name");
-            var propNames = set.GetType().GetGenericArguments()[0].GetProperties().Select(i => i.Name).ToArray();
+            var items = set.ToArray();
+            var props = set.GetType().GetGenericArguments()[0].GetProperties();
             SetHeaderRow();
-            SetColumns(propNames);
+            SetColumns(props.Select(i => i.Name));
+            SetRows(items, props);
         }
 
         private void TableItem_Click(object sender, RoutedEventArgs e)
