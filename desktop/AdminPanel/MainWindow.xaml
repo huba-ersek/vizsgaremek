@@ -14,12 +14,13 @@
         <Menu Grid.Row="0">
             <MenuItem x:Name="TablesMenu" Header="Táblák"/>
         </Menu>
-        <Grid x:Name="MainTable" Grid.Row="1">
-            <Label HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="20"
-                   Content="Válasszon táblázatot a Táblák menüpontból!" Foreground="Gray"/>
-        </Grid>
-        <!--<DataGrid x:Name="Tablazat" Grid.Row="1" IsReadOnly="True" AutoGenerateColumns="True">
-            
-        </DataGrid>-->
+        <ScrollViewer Grid.Row="1">
+            <Grid x:Name="MainTable" ScrollViewer.CanContentScroll="True"
+                  ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                  ScrollViewer.VerticalScrollBarVisibility="Auto">
+                <Label HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="20"
+                       Content="Válasszon táblázatot a Táblák menüpontból!" Foreground="Gray"/>
+            </Grid>
+        </ScrollViewer>
     </Grid>
 </Window>
