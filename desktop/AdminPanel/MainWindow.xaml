@@ -9,11 +9,17 @@
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
         <Menu Grid.Row="0">
-            <MenuItem x:Name="TablakMenu" Header="Táblák">
-                
-            </MenuItem>
+            <MenuItem x:Name="TablesMenu" Header="Táblák"/>
         </Menu>
+        <Grid x:Name="MainTable" Grid.Row="1">
+            <Label HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="20"
+                   Content="Válasszon táblázatot a Táblák menüpontból!" Foreground="Gray"/>
+        </Grid>
+        <!--<DataGrid x:Name="Tablazat" Grid.Row="1" IsReadOnly="True" AutoGenerateColumns="True">
+            
+        </DataGrid>-->
     </Grid>
 </Window>

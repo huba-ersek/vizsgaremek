@@ -1,4 +1,8 @@
-﻿using System.Text;
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Storage;
+using System.IO;
+using System.Text;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
@@ -8,9 +12,6 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Infrastructure;
-using Microsoft.EntityFrameworkCore.Storage;
 
 namespace AdminPanel
 {
@@ -45,11 +46,58 @@ namespace AdminPanel
             {
                 var menuItem = new MenuItem
                 {
-                    Header = name
+                    Header = name,
+                    Tag = name,
                 };
                 menuItem.Click += TableItem_Click;
-                TablakMenu.Items.Add(menuItem);//(name, null, TableItem_Click!);
+                TablesMenu.Items.Add(menuItem);//(name, null, TableItem_Click!);
             }
+        }
+
+        private void ResetTable()
+        {
+            MainTable.Children.Clear();
+            MainTable.ColumnDefinitions.Clear();
+            MainTable.RowDefinitions.Clear();
+        }
+
+        private void SetHeaderRow()
+        {
+            MainTable.RowDefinitions.Add(new RowDefinition
+            {
+                Height = new GridLength(1, GridUnitType.Auto),
+            });
+        }
+
+        private void SetColumns(string[] names)
+        {
+            foreach (var (idx, name) in names.Index())
+            {
+                MainTable.ColumnDefinitions.Add(new ColumnDefinition
+                {
+                    Width = new GridLength(1, GridUnitType.Star),
+                });
+                var label = new Label
+                {
+                    Content = name,
+                    FontWeight = FontWeights.Bold,
+                    BorderBrush = Brushes.Black,
+                    BorderThickness = new Thickness(1),
+                };
+                MainTable.Children.Add(label);
+                Grid.SetRow(label, 0);
+                Grid.SetColumn(label, idx);
+            }
+        }
+
+        private void FillTable(string? tableName)
+        {
+            ResetTable();
+            using var ctx = new FitnessContext();
+            var set = ctx.GetSetByTableName(tableName) ?? throw new InvalidDataException("unknown table name");
+            var propNames = set.GetType().GetGenericArguments()[0].GetProperties().Select(i => i.Name).ToArray();
+            SetHeaderRow();
+            SetColumns(propNames);
         }
 
         private void TableItem_Click(object sender, RoutedEventArgs e)
@@ -60,6 +108,7 @@ namespace AdminPanel
                 selectedItem.IsChecked = false;
             selectedItem = menuItem;
             menuItem.IsChecked = true;
+            FillTable(menuItem.Tag.ToString());
         }
     }
 }
