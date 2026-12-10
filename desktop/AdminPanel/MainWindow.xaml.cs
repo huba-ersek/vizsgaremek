@@ -26,9 +26,8 @@ namespace AdminPanel
             InitializeComponent();
         }
 
-        private void Window_Loaded(object sender, RoutedEventArgs e)
+        private static void CheckDatabase(DbContext ctx)
         {
-            using var ctx = new FitnessContext();
             var databaseCreator = ctx.GetService<IRelationalDatabaseCreator>();
             if (!databaseCreator.Exists() || !databaseCreator.HasTables())
             {
@@ -41,6 +40,10 @@ namespace AdminPanel
                 );
                 Environment.Exit(-1);
             }
+        }
+
+        private void FillTablesMenu(DbContext ctx)
+        {
             foreach (var name in ctx.Model.GetEntityTypes()
                 .Select(t => t.GetTableName()))
             {
@@ -50,8 +53,15 @@ namespace AdminPanel
                     Tag = name,
                 };
                 menuItem.Click += TableItem_Click;
-                TablesMenu.Items.Add(menuItem);//(name, null, TableItem_Click!);
+                TablesMenu.Items.Add(menuItem);
             }
+        }
+
+        private void Window_Loaded(object sender, RoutedEventArgs e)
+        {
+            using var ctx = new FitnessContext();
+            CheckDatabase(ctx);
+            FillTablesMenu(ctx);
         }
 
         private void ResetTable()
