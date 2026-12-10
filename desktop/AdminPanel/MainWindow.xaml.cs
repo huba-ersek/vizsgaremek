@@ -122,7 +122,7 @@ namespace AdminPanel
             {
                 MainTable.ColumnDefinitions.Add(new ColumnDefinition
                 {
-                    Width = new GridLength(1, GridUnitType.Star),
+                    Width = new GridLength(1, GridUnitType.Auto),
                 });
                 var label = new Label
                 {
