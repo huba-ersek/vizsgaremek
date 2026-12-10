@@ -46,13 +46,14 @@ namespace AdminPanel
 
         private void FillTablesMenu(DbContext ctx)
         {
-            foreach (var name in ctx.Model.GetEntityTypes()
-                .Select(t => t.GetTableName()))
+            foreach (var type in ctx.Model.GetEntityTypes())
             {
+                var displayName = type.ClrType.GetCustomAttribute<DisplayAttribute>()?.DisplayName;
+                var tableName = type.GetTableName();
                 var menuItem = new MenuItem
                 {
-                    Header = name,
-                    Tag = name,
+                    Header = displayName ?? tableName,
+                    Tag = tableName,
                 };
                 menuItem.Click += TableItem_Click;
                 TablesMenu.Items.Add(menuItem);
@@ -96,7 +97,7 @@ namespace AdminPanel
                 var label = new Label
                 {
                     Content = value?.ToString() ?? string.Empty,
-                    BorderBrush = Brushes.Black,
+                    BorderBrush = Brushes.Gray,
                     BorderThickness = new Thickness(1),
                 };
                 SetIntoTable(label, row, col);
@@ -127,7 +128,7 @@ namespace AdminPanel
                 {
                     Content = name,
                     FontWeight = FontWeights.Bold,
-                    BorderBrush = Brushes.Black,
+                    BorderBrush = Brushes.Gray,
                     BorderThickness = new Thickness(1),
                 };
                 SetIntoTable(label, 0, idx);

@@ -7,6 +7,16 @@ using System.Windows;
 
 namespace AdminPanel
 {
+    [AttributeUsage(AttributeTargets.Class | AttributeTargets.Struct)]
+    internal class DisplayAttribute : Attribute
+    {
+        public string DisplayName { get; protected set; }
+        public DisplayAttribute(string displayName)
+        {
+            DisplayName = displayName;
+        }
+    }
+
     internal static class DatabaseConstants
     {
         public const string USERS_TABLE = "users";
@@ -84,7 +94,7 @@ namespace AdminPanel
         }
     }
 
-    [Table(DatabaseConstants.USERS_TABLE)]
+    [Table(DatabaseConstants.USERS_TABLE), Display("Felhasználók")]
     internal class User
     {
         [Key, Column("id")]
@@ -111,7 +121,7 @@ namespace AdminPanel
         public ICollection<Allergene> Allergies { get; set; } = [];
     }
 
-    [Table(DatabaseConstants.ALLERGENES_TABLE)]
+    [Table(DatabaseConstants.ALLERGENES_TABLE), Display("Allergének")]
     internal class Allergene
     {
         [Key, Column("id")]
@@ -134,7 +144,7 @@ namespace AdminPanel
         public Allergene Allergene { get; set; } = new Allergene();
     }
 
-    [Table(DatabaseConstants.ITEMS_TABLE)]
+    [Table(DatabaseConstants.ITEMS_TABLE), Display("Élelmiszerek")]
     internal class Item
     {
         [Key, Column("id")]
