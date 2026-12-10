@@ -19,6 +19,7 @@ namespace AdminPanel
     /// </summary>
     public partial class MainWindow : Window
     {
+        MenuItem? selectedItem = null;
         public MainWindow()
         {
             InitializeComponent();
@@ -46,8 +47,19 @@ namespace AdminPanel
                 {
                     Header = name
                 };
+                menuItem.Click += TableItem_Click;
                 TablakMenu.Items.Add(menuItem);//(name, null, TableItem_Click!);
             }
+        }
+
+        private void TableItem_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is not MenuItem menuItem)
+                return;
+            if (selectedItem != null)
+                selectedItem.IsChecked = false;
+            selectedItem = menuItem;
+            menuItem.IsChecked = true;
         }
     }
 }
