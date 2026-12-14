@@ -135,6 +135,8 @@ namespace AdminPanel
         public int Streak { get; set; }
 
         public ICollection<Allergene> Allergies { get; set; } = [];
+
+        public override string ToString() => Name;
     }
 
     [Table(DatabaseConstants.ALLERGENES_TABLE), Display("Allergének")]
@@ -147,6 +149,8 @@ namespace AdminPanel
 
         public ICollection<User> Users { get; set; } = [];
         public ICollection<Item> Items { get; set; } = [];
+
+        public override string ToString() => Name;
     }
 
     [Table(DatabaseConstants.USER_ALLERGIES_TABLE), PrimaryKey(nameof(UserId), nameof(AllergeneId))]
@@ -178,6 +182,8 @@ namespace AdminPanel
         public double Protein { get; set; }
 
         public ICollection<Allergene> Allergenes { get; set; } = [];
+
+        public override string ToString() => Name;
     }
 
     [Table(DatabaseConstants.ITEM_ALLERGENES_TABLE), PrimaryKey(nameof(ItemId), nameof(AllergeneId))]

@@ -49,7 +49,6 @@ namespace AdminPanel
         {
             foreach (var type in ctx.Model.GetEntityTypes())
             {
-                MessageBox.Show(type.ToDebugString());
                 var displayName = type.ClrType.GetCustomAttribute<DisplayAttribute>()?.DisplayName;
                 var tableName = type.GetTableName();
                 var menuItem = new MenuItem
