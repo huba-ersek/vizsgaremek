@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Storage;
+using System.Collections;
 using System.Data.Entity.Core.Common.CommandTrees.ExpressionBuilder;
 using System.IO;
 using System.Reflection;
@@ -48,6 +49,7 @@ namespace AdminPanel
         {
             foreach (var type in ctx.Model.GetEntityTypes())
             {
+                MessageBox.Show(type.ToDebugString());
                 var displayName = type.ClrType.GetCustomAttribute<DisplayAttribute>()?.DisplayName;
                 var tableName = type.GetTableName();
                 var menuItem = new MenuItem
@@ -94,9 +96,18 @@ namespace AdminPanel
             foreach (var (col, prop) in props.Index())
             {
                 object? value = prop.GetValue(item);
+                string text;
+                if (value is IEnumerable values && value is not string)
+                {
+                    text = string.Join('\n', values.Cast<object>().Select(item => item.ToString()));
+                }
+                else
+                {
+                    text = value?.ToString() ?? string.Empty;
+                }
                 var label = new Label
                 {
-                    Content = value?.ToString() ?? string.Empty,
+                    Content = text,
                     BorderBrush = Brushes.Gray,
                     BorderThickness = new Thickness(1),
                 };

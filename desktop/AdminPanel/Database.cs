@@ -56,8 +56,8 @@ namespace AdminPanel
             if (tableName == null) return null;
             return tableName switch
             {
-                DatabaseConstants.USERS_TABLE => Users,
-                DatabaseConstants.ALLERGENES_TABLE => Allergenes,
+                DatabaseConstants.USERS_TABLE => Users.Include(u => u.Allergies),
+                DatabaseConstants.ALLERGENES_TABLE => Allergenes.Include(a => a.Users),
                 DatabaseConstants.USER_ALLERGIES_TABLE => UserAllergies,
                 DatabaseConstants.ITEMS_TABLE => Items,
                 DatabaseConstants.ITEM_ALLERGENES_TABLE => ItemAllergenes,
@@ -71,7 +71,23 @@ namespace AdminPanel
             modelBuilder.Entity<User>()
                 .HasMany(u => u.Allergies)
                 .WithMany(a => a.Users)
-                .UsingEntity<UserAllergies>();
+                .UsingEntity<UserAllergies>(
+                    r => r.HasOne(ua => ua.Allergene)
+                          .WithMany()
+                          .HasForeignKey(ua => ua.AllergeneId),
+                    l => l.HasOne(ua => ua.User)
+                          .WithMany()
+                          .HasForeignKey(ua => ua.UserId));
+            modelBuilder.Entity<Item>()
+                .HasMany(i => i.Allergenes)
+                .WithMany(a => a.Items)
+                .UsingEntity<ItemAllergenes>(
+                    r => r.HasOne(ia => ia.Allergene)
+                          .WithMany()
+                          .HasForeignKey(ia => ia.AllergeneId),
+                    l => l.HasOne(ia => ia.Item)
+                          .WithMany()
+                          .HasForeignKey(ia => ia.ItemId));
         }
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
@@ -130,6 +146,7 @@ namespace AdminPanel
         public string Name { get; set; } = string.Empty;
 
         public ICollection<User> Users { get; set; } = [];
+        public ICollection<Item> Items { get; set; } = [];
     }
 
     [Table(DatabaseConstants.USER_ALLERGIES_TABLE), PrimaryKey(nameof(UserId), nameof(AllergeneId))]
@@ -159,6 +176,8 @@ namespace AdminPanel
         public double Fat { get; set; }
         [Column("protein")]
         public double Protein { get; set; }
+
+        public ICollection<Allergene> Allergenes { get; set; } = [];
     }
 
     [Table(DatabaseConstants.ITEM_ALLERGENES_TABLE), PrimaryKey(nameof(ItemId), nameof(AllergeneId))]
