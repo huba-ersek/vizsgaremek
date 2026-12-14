@@ -177,5 +177,10 @@ namespace AdminPanel
             menuItem.IsChecked = true;
             FillTable(menuItem.Tag.ToString());
         }
+
+        private void ExitMenu_Click(object sender, RoutedEventArgs e)
+        {
+            Application.Current.Shutdown();
+        }
     }
 }

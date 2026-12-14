@@ -12,6 +12,11 @@
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
         <Menu Grid.Row="0">
+            <MenuItem x:Name="Operations" Header="Műveletek">
+                <MenuItem Header="Tábla mentése"/>
+                <Separator/>
+                <MenuItem x:Name="ExitMenu" Header="Kilépés" Click="ExitMenu_Click"/>
+            </MenuItem>
             <MenuItem x:Name="TablesMenu" Header="Táblák"/>
         </Menu>
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
