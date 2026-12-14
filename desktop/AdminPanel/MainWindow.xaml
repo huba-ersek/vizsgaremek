@@ -13,7 +13,10 @@
         </Grid.RowDefinitions>
         <Menu Grid.Row="0">
             <MenuItem x:Name="Operations" Header="Műveletek">
-                <MenuItem Header="Tábla mentése"/>
+                <MenuItem x:Name="SaveTableMenu" Header="Tábla mentése"/>
+                <Separator/>
+                <MenuItem x:Name="AddRecordMenu" Header="Rekord hozzáadása"/>
+                <MenuItem x:Name="DeleteRecordMenu" Header="Rekord törlése"/>
                 <Separator/>
                 <MenuItem x:Name="ExitMenu" Header="Kilépés" Click="ExitMenu_Click"/>
             </MenuItem>
