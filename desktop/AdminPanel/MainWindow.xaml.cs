@@ -75,6 +75,16 @@ namespace AdminPanel
             MainTable.RowDefinitions.Clear();
         }
 
+        private static ListBox MakeListBoxFrom(IEnumerable<string> values)
+        {
+            var list = new ListBox();
+            foreach (string value in values)
+            {
+                list.Items.Add(value);
+            }
+            return list;
+        }
+
         private void SetHeaderRow()
         {
             MainTable.RowDefinitions.Add(new RowDefinition
@@ -95,18 +105,18 @@ namespace AdminPanel
             foreach (var (col, prop) in props.Index())
             {
                 object? value = prop.GetValue(item);
-                string text;
-                if (value is IEnumerable values && value is not string)
+                object content;
+                if (value is IEnumerable<object> values && value is not string)
                 {
-                    text = string.Join('\n', values.Cast<object>().Select(item => item.ToString()));
+                    content = MakeListBoxFrom(values.Select(item => item.ToString()!));
                 }
                 else
                 {
-                    text = value?.ToString() ?? string.Empty;
+                    content = value?.ToString() ?? string.Empty;
                 }
                 var label = new Label
                 {
-                    Content = text,
+                    Content = content,
                     BorderBrush = Brushes.Gray,
                     BorderThickness = new Thickness(1),
                 };
