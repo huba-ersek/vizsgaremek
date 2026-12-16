@@ -22,11 +22,11 @@
             </MenuItem>
             <MenuItem x:Name="TablesMenu" Header="Táblák"/>
         </Menu>
-        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
-            <Grid x:Name="MainTable" ScrollViewer.CanContentScroll="True">
-                <Label HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="20"
-                       Content="Válasszon táblázatot a Táblák menüpontból!" Foreground="Gray"/>
-            </Grid>
-        </ScrollViewer>
+        <Label x:Name="HelpLabel" Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="20"
+               Content="Válasszon táblázatot a Táblák menüpontból!" Foreground="Gray"/>
+        <DataGrid x:Name="MainTable" Grid.Row="1" Visibility="Hidden" IsReadOnly="True"
+                  AutoGeneratingColumn="MainTable_AutoGeneratingColumn">
+            
+        </DataGrid>
     </Grid>
 </Window>

@@ -68,109 +68,20 @@ namespace AdminPanel
             FillTablesMenu(ctx);
         }
 
-        private void ResetTable()
-        {
-            MainTable.Children.Clear();
-            MainTable.ColumnDefinitions.Clear();
-            MainTable.RowDefinitions.Clear();
-        }
-
-        private static ListBox MakeListBoxFrom(IEnumerable<string> values)
-        {
-            var list = new ListBox();
-            foreach (string value in values)
-            {
-                list.Items.Add(value);
-            }
-            return list;
-        }
-
-        private void SetHeaderRow()
-        {
-            MainTable.RowDefinitions.Add(new RowDefinition
-            {
-                Height = new GridLength(1, GridUnitType.Auto),
-            });
-        }
-
-        private void SetIntoTable(UIElement element, int row, int col)
-        {
-            MainTable.Children.Add(element);
-            Grid.SetRow(element, row);
-            Grid.SetColumn(element, col);
-        }
-
-        private void SetRow(int row, object item, PropertyInfo[] props)
-        {
-            foreach (var (col, prop) in props.Index())
-            {
-                object? value = prop.GetValue(item);
-                object content;
-                if (value is IEnumerable<object> values && value is not string)
-                {
-                    content = MakeListBoxFrom(values.Select(item => item.ToString()!));
-                }
-                else
-                {
-                    content = value?.ToString() ?? string.Empty;
-                }
-                var label = new Label
-                {
-                    Content = content,
-                    BorderBrush = Brushes.Gray,
-                    BorderThickness = new Thickness(1),
-                };
-                SetIntoTable(label, row, col);
-            }
-        }
-
-        private void SetRows(IEnumerable<object> items, PropertyInfo[] props)
-        {
-            foreach (var (row, item) in items.Index())
-            {
-                MainTable.RowDefinitions.Add(new RowDefinition
-                {
-                    Height = new GridLength(1, GridUnitType.Auto),
-                });
-                SetRow(row + 1, item, props);
-            }
-        }
-
-        private void SetColumns(IEnumerable<string> names)
-        {
-            foreach (var (idx, name) in names.Index())
-            {
-                MainTable.ColumnDefinitions.Add(new ColumnDefinition
-                {
-                    Width = new GridLength(1, GridUnitType.Auto),
-                });
-                var label = new Label
-                {
-                    Content = name,
-                    FontWeight = FontWeights.Bold,
-                    BorderBrush = Brushes.Gray,
-                    BorderThickness = new Thickness(1),
-                };
-                SetIntoTable(label, 0, idx);
-            }
-        }
-
         private void FillTable(string? tableName)
         {
-            ResetTable();
             using var ctx = new FitnessContext();
             var set = ctx.GetSetByTableName(tableName) ?? throw new InvalidDataException("unknown table name");
             var items = set.ToArray();
-            var props = set.GetType().GetGenericArguments()[0].GetProperties();
-            SetHeaderRow();
-            SetColumns(props.Select(i => i.Name));
-            SetRows(items, props);
+            MainTable.ItemsSource = items;
         }
 
         private void TableItem_Click(object sender, RoutedEventArgs e)
         {
             if (sender is not MenuItem menuItem)
                 return;
+            HelpLabel.Visibility = Visibility.Hidden;
+            MainTable.Visibility = Visibility.Visible;
             if (selectedItem != null)
                 selectedItem.IsChecked = false;
             selectedItem = menuItem;
@@ -181,6 +92,24 @@ namespace AdminPanel
         private void ExitMenu_Click(object sender, RoutedEventArgs e)
         {
             Application.Current.Shutdown();
+        }
+
+        private void MainTable_AutoGeneratingColumn(object sender, DataGridAutoGeneratingColumnEventArgs e)
+        {
+            if (e.PropertyType.IsPrimitive || e.PropertyType == typeof(string))
+                return;
+            if (!typeof(IEnumerable<object>).IsAssignableFrom(e.PropertyType))
+                return;
+            var listBoxFactory = new FrameworkElementFactory(typeof(ListBox));
+            listBoxFactory.SetBinding(ItemsControl.ItemsSourceProperty, new Binding(e.Column.Header.ToString()));
+            e.Column = new DataGridTemplateColumn()
+            {
+                Header = e.Column.Header,
+                CellTemplate = new DataTemplate()
+                {
+                    VisualTree = listBoxFactory
+                }
+            };
         }
     }
 }
