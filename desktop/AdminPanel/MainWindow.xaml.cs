@@ -50,10 +50,12 @@ namespace AdminPanel
             foreach (var type in ctx.Model.GetEntityTypes())
             {
                 var displayName = type.ClrType.GetCustomAttribute<DisplayAttribute>()?.DisplayName;
+                if (displayName == null)
+                    continue;
                 var tableName = type.GetTableName();
                 var menuItem = new MenuItem
                 {
-                    Header = displayName ?? tableName,
+                    Header = displayName,
                     Tag = tableName,
                 };
                 menuItem.Click += TableItem_Click;
