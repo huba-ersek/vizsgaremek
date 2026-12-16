@@ -25,8 +25,6 @@
         <Label x:Name="HelpLabel" Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="20"
                Content="Válasszon táblázatot a Táblák menüpontból!" Foreground="Gray"/>
         <DataGrid x:Name="MainTable" Grid.Row="1" Visibility="Hidden" IsReadOnly="True"
-                  AutoGeneratingColumn="MainTable_AutoGeneratingColumn">
-            
-        </DataGrid>
+                  AutoGeneratingColumn="MainTable_AutoGeneratingColumn"/>
     </Grid>
 </Window>

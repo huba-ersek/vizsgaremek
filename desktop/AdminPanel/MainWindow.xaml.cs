@@ -96,22 +96,28 @@ namespace AdminPanel
             Application.Current.Shutdown();
         }
 
+        private static DataGridTemplateColumn CreateListBoxColumn(string header, string binding)
+        {
+            var listBoxFactory = new FrameworkElementFactory(typeof(ListBox));
+            listBoxFactory.SetBinding(ItemsControl.ItemsSourceProperty, new Binding(binding));
+            return new DataGridTemplateColumn()
+            {
+                Header = header,
+                CellTemplate = new DataTemplate()
+                {
+                    VisualTree = listBoxFactory
+                }
+            };
+        }
+
         private void MainTable_AutoGeneratingColumn(object sender, DataGridAutoGeneratingColumnEventArgs e)
         {
             if (e.PropertyType.IsPrimitive || e.PropertyType == typeof(string))
                 return;
             if (!typeof(IEnumerable<object>).IsAssignableFrom(e.PropertyType))
                 return;
-            var listBoxFactory = new FrameworkElementFactory(typeof(ListBox));
-            listBoxFactory.SetBinding(ItemsControl.ItemsSourceProperty, new Binding(e.Column.Header.ToString()));
-            e.Column = new DataGridTemplateColumn()
-            {
-                Header = e.Column.Header,
-                CellTemplate = new DataTemplate()
-                {
-                    VisualTree = listBoxFactory
-                }
-            };
+            var header = e.Column.Header.ToString()!;
+            e.Column = CreateListBoxColumn(header, header);
         }
     }
 }
