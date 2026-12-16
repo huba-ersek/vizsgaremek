@@ -6,6 +6,12 @@
         xmlns:local="clr-namespace:AdminPanel"
         mc:Ignorable="d"
         Title="Admin Panel" Height="450" Width="800" Loaded="Window_Loaded">
+    <Window.CommandBindings>
+        <CommandBinding Command="Delete" Executed="CommandBinding_Executed"/>
+    </Window.CommandBindings>
+    <Window.InputBindings>
+        <KeyBinding Key="Delete" Command="Delete"/>
+    </Window.InputBindings>
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -13,12 +19,13 @@
         </Grid.RowDefinitions>
         <Menu Grid.Row="0">
             <MenuItem x:Name="Operations" Header="Műveletek">
-                <MenuItem x:Name="SaveTableMenu" Header="Tábla mentése"/>
+                <MenuItem x:Name="SaveTableMenu" Header="Tábla mentése" InputGestureText="Ctrl+S"/>
                 <Separator/>
                 <MenuItem x:Name="AddRecordMenu" Header="Rekord hozzáadása"/>
-                <MenuItem x:Name="DeleteRecordMenu" Header="Rekord törlése"/>
+                <MenuItem x:Name="DeleteRecordMenu" Header="Rekord törlése" InputGestureText="Delete"/>
+                <MenuItem x:Name="SearchRecordMenu" Header="Rekord keresése" InputGestureText="Ctrl+F"/>
                 <Separator/>
-                <MenuItem x:Name="ExitMenu" Header="Kilépés" Click="ExitMenu_Click"/>
+                <MenuItem x:Name="ExitMenu" Header="Kilépés" Click="ExitMenu_Click" InputGestureText="Alt+F4"/>
             </MenuItem>
             <MenuItem x:Name="TablesMenu" Header="Táblák"/>
         </Menu>

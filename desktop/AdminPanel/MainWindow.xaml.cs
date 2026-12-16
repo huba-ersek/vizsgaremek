@@ -151,5 +151,10 @@ namespace AdminPanel
             var header = e.Column.Header.ToString()!;
             e.Column = CreateListBoxColumn(header, header);
         }
+
+        private void CommandBinding_Executed(object sender, ExecutedRoutedEventArgs e)
+        {
+
+        }
     }
 }
