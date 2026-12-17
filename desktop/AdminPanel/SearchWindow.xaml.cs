@@ -28,12 +28,63 @@ namespace AdminPanel
         ];
         readonly string tableName;
         readonly DataGrid mainTable;
+        readonly PropertyInfo[] props;
         public SearchWindow(string tableName, DataGrid mainTable)
         {
             this.tableName = tableName;
             this.mainTable = mainTable;
+            props = GetProperties();
+            buttonInfos[0].click = (sender, e) => FindNext();
             buttonInfos[2].click = (sender, e) => Close();
             InitializeComponent();
+        }
+
+        public static T? FindChild<T>(DependencyObject parent, Predicate<T>? filter = null)
+            where T : DependencyObject
+        {
+            if (parent == null)
+                return null;
+
+            for (int i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
+            {
+                DependencyObject child = VisualTreeHelper.GetChild(parent, i);
+
+                if (child is T result && filter?.Invoke(result) == true)
+                    return result;
+
+                T? descendant = FindChild<T>(child, filter);
+
+                if (descendant != null)
+                    return descendant;
+            }
+
+            return null;
+        }
+
+        private bool FindPredicate(string text)
+        {
+            foreach (PropertyInfo prop in props)
+            {
+                // doesnt work
+                var textBox = FindChild<TextBox>(this, item => item.Name == prop.Name);
+                if (textBox != null && text.Contains(textBox.Text))
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        private void FindNext()
+        {
+            using var ctx = new FitnessContext();
+            var set = ctx.GetSetByTableName(tableName) ?? throw new InvalidDataException("unknown table name");
+            var (index, item) = set.AsEnumerable().Index().Skip(mainTable.SelectedIndex + 1)
+                .FirstOrDefault(item => FindPredicate(item.Item.ToString()!), (-1, string.Empty));
+            if (index == -1)
+                return;
+            mainTable.SelectedIndex = index;
+            mainTable.ScrollIntoView(mainTable.SelectedItem);
         }
 
         private void SetIntoGrid(UIElement elem, int col, int row)
@@ -62,7 +113,8 @@ namespace AdminPanel
             };
             var textBox = new TextBox()
             {
-                Margin = new Thickness(0, 0, 5, 0)
+                Margin = new Thickness(0, 0, 5, 0),
+                Name = text
             };
             SetIntoGrid(label, 0, row);
             SetIntoGrid(textBox, 1, row);
@@ -118,7 +170,6 @@ namespace AdminPanel
 
         private void Window_Loaded(object sender, RoutedEventArgs e)
         {
-            var props = GetProperties();
             AddRows(props.Length + 1);
             AddSearchBoxes(props);
             AddButtonsPanel();
