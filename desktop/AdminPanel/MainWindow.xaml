@@ -8,9 +8,11 @@
         Title="Admin Panel" Height="450" Width="800" Loaded="Window_Loaded">
     <Window.CommandBindings>
         <CommandBinding Command="Delete" Executed="DeleteCommand_Executed"/>
+        <CommandBinding Command="Find" Executed="FindCommand_Executed"/>
     </Window.CommandBindings>
     <Window.InputBindings>
         <KeyBinding Key="Delete" Command="Delete"/>
+        <KeyBinding Key="F" Modifiers="Ctrl" Command="Find"/>
     </Window.InputBindings>
     <Grid>
         <Grid.RowDefinitions>
@@ -35,6 +37,7 @@
                   AutoGeneratingColumn="MainTable_AutoGeneratingColumn">
             <DataGrid.CommandBindings>
                 <CommandBinding Command="Delete" Executed="DeleteCommand_Executed"/>
+                <CommandBinding Command="Find" Executed="FindCommand_Executed"/>
             </DataGrid.CommandBindings>
         </DataGrid>
     </Grid>

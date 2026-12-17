@@ -207,5 +207,16 @@ namespace AdminPanel
             else if (CheckTableForDeletion())
                 DeleteSelectedItems(MainTable, MainTable.SelectedItems);
         }
+
+        private void FindCommand_Executed(object sender, ExecutedRoutedEventArgs e)
+        {
+            if (selectedItem == null)
+            {
+                MessageBox.Show("A kereséshez válasszon ki egy táblát!", "Hiba", MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
+            }
+            var searchWindow = new SearchWindow(selectedItem.Tag.ToString()!);
+            searchWindow.Show();
+        }
     }
 }
