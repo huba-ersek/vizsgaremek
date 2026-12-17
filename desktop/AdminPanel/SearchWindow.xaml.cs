@@ -35,6 +35,7 @@ namespace AdminPanel
             this.mainTable = mainTable;
             props = GetProperties();
             buttonInfos[0].click = (sender, e) => FindNext();
+            buttonInfos[1].click = (sender, e) => FindPrevious();
             buttonInfos[2].click = (sender, e) => Close();
             InitializeComponent();
         }
@@ -78,8 +79,24 @@ namespace AdminPanel
         {
             using var ctx = new FitnessContext();
             var set = ctx.GetSetByTableName(tableName) ?? throw new InvalidDataException("unknown table name");
-            var (index, item) = set.AsEnumerable().Index().Skip(mainTable.SelectedIndex + 1)
+            if (mainTable.SelectedIndex == -1)
+                mainTable.SelectedIndex = 0;
+            var (index, item) = set.AsEnumerable().Index().Skip(mainTable.SelectedIndex)
                 .FirstOrDefault(item => FindPredicate(item.Item.ToString()!), (-1, string.Empty));
+            if (index == -1)
+                return;
+            mainTable.SelectedIndex = index;
+            mainTable.ScrollIntoView(mainTable.SelectedItem);
+        }
+
+        private void FindPrevious()
+        {
+            using var ctx = new FitnessContext();
+            var set = ctx.GetSetByTableName(tableName) ?? throw new InvalidDataException("unknown table name");
+            if (mainTable.SelectedIndex == -1)
+                mainTable.SelectedIndex = mainTable.Items.Count - 1;
+            var (index, item) = set.AsEnumerable().Index().Take(mainTable.SelectedIndex)
+                .LastOrDefault(item => FindPredicate(item.Item.ToString()!), (-1, string.Empty));
             if (index == -1)
                 return;
             mainTable.SelectedIndex = index;
