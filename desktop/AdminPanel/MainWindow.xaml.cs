@@ -190,35 +190,22 @@ namespace AdminPanel
             return true;
         }
 
-        private void DeleteFromListBox()
+        private static void DeleteSelectedItems(Selector selector, IList selectedItems)
         {
-            if (selectedList == null)
-                return;
-            var items = (selectedList.ItemsSource as IList)!;
-            while (selectedList.SelectedItems.Count > 0)
+            var items = selector.ItemsSource as IList;
+            while (selectedItems.Count > 0)
             {
-                items.Remove(selectedList.SelectedItems[0]);
-                selectedList.Items.Refresh();
-            }
-        }
-
-        private void DeleteFromTable()
-        {
-            var items = (MainTable.ItemsSource as ICollection<object>)!;
-            while (MainTable.SelectedItems.Count > 0)
-            {
-                var item = MainTable.SelectedItems[0]!;
-                items.Remove(item);
-                MainTable.Items.Refresh();
+                items!.Remove(selectedItems[0]);
+                selector.Items.Refresh();
             }
         }
 
         private void DeleteCommand_Executed(object sender, ExecutedRoutedEventArgs e)
         {
             if (CheckListBoxForDeletion())
-                DeleteFromListBox();
+                DeleteSelectedItems(selectedList!, selectedList!.SelectedItems);
             else if (CheckTableForDeletion())
-                DeleteFromTable();
+                DeleteSelectedItems(MainTable, MainTable.SelectedItems);
         }
     }
 }
