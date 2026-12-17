@@ -21,15 +21,17 @@ namespace AdminPanel
     /// </summary>
     public partial class SearchWindow : Window
     {
-        static (string text, RoutedEventHandler? click)[] buttonInfos = [
+        static readonly (string text, RoutedEventHandler? click)[] buttonInfos = [
             ("Következő", null),
             ("Előző", null),
             ("Bezárás", null)
         ];
         readonly string tableName;
-        public SearchWindow(string tableName)
+        readonly DataGrid mainTable;
+        public SearchWindow(string tableName, DataGrid mainTable)
         {
             this.tableName = tableName;
+            this.mainTable = mainTable;
             buttonInfos[2].click = (sender, e) => Close();
             InitializeComponent();
         }

@@ -215,7 +215,7 @@ namespace AdminPanel
                 MessageBox.Show("A kereséshez válasszon ki egy táblát!", "Hiba", MessageBoxButton.OK, MessageBoxImage.Error);
                 return;
             }
-            var searchWindow = new SearchWindow(selectedItem.Tag.ToString()!);
+            var searchWindow = new SearchWindow(selectedItem.Tag.ToString()!, MainTable);
             searchWindow.Show();
         }
     }
