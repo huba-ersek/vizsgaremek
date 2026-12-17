@@ -8,6 +8,7 @@ using System.Reflection;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Data;
 using System.Windows.Documents;
 using System.Windows.Input;
@@ -24,6 +25,9 @@ namespace AdminPanel
     public partial class MainWindow : Window
     {
         MenuItem? selectedItem = null;
+
+        ListBox? selectedList = null;
+
         public MainWindow()
         {
             InitializeComponent();
@@ -128,10 +132,14 @@ namespace AdminPanel
             Application.Current.Shutdown();
         }
 
-        private static DataGridTemplateColumn CreateListBoxColumn(string header, string binding)
+        private DataGridTemplateColumn CreateListBoxColumn(string header, string binding)
         {
             var listBoxFactory = new FrameworkElementFactory(typeof(ListBox));
             listBoxFactory.SetBinding(ItemsControl.ItemsSourceProperty, new Binding(binding));
+            listBoxFactory.AddHandler(
+                Selector.SelectionChangedEvent,
+                new SelectionChangedEventHandler((sender, e) => selectedList = sender as ListBox)
+            );
             return new DataGridTemplateColumn()
             {
                 Header = header,
@@ -150,6 +158,15 @@ namespace AdminPanel
                 return;
             var header = e.Column.Header.ToString()!;
             e.Column = CreateListBoxColumn(header, header);
+        }
+
+        private bool CheckListBoxForDeletion()
+        {
+            if (selectedList == null)
+                return false;
+            if (selectedList.SelectedItems.Count == 0)
+                return false;
+            return true;
         }
 
         private bool CheckTableForDeletion()
@@ -173,6 +190,18 @@ namespace AdminPanel
             return true;
         }
 
+        private void DeleteFromListBox()
+        {
+            if (selectedList == null)
+                return;
+            var items = (selectedList.ItemsSource as IList)!;
+            while (selectedList.SelectedItems.Count > 0)
+            {
+                items.Remove(selectedList.SelectedItems[0]);
+                selectedList.Items.Refresh();
+            }
+        }
+
         private void DeleteFromTable()
         {
             var items = (MainTable.ItemsSource as ICollection<object>)!;
@@ -186,9 +215,10 @@ namespace AdminPanel
 
         private void DeleteCommand_Executed(object sender, ExecutedRoutedEventArgs e)
         {
-            if (!CheckTableForDeletion())
-                return;
-            DeleteFromTable();
+            if (CheckListBoxForDeletion())
+                DeleteFromListBox();
+            else if (CheckTableForDeletion())
+                DeleteFromTable();
         }
     }
 }
