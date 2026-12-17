@@ -39,7 +39,7 @@ namespace AdminPanel
             InitializeComponent();
         }
 
-        public static T? FindChild<T>(DependencyObject parent, Predicate<T>? filter = null)
+        private static T? FindChild<T>(DependencyObject parent, Predicate<T>? filter = null)
             where T : DependencyObject
         {
             if (parent == null)
@@ -52,7 +52,7 @@ namespace AdminPanel
                 if (child is T result && filter?.Invoke(result) == true)
                     return result;
 
-                T? descendant = FindChild<T>(child, filter);
+                T? descendant = FindChild(child, filter);
 
                 if (descendant != null)
                     return descendant;
@@ -65,9 +65,8 @@ namespace AdminPanel
         {
             foreach (PropertyInfo prop in props)
             {
-                // doesnt work
                 var textBox = FindChild<TextBox>(this, item => item.Name == prop.Name);
-                if (textBox != null && text.Contains(textBox.Text))
+                if (textBox != null && !text.Contains(textBox.Text))
                 {
                     return false;
                 }
