@@ -152,6 +152,27 @@ namespace AdminPanel
             e.Column = CreateListBoxColumn(header, header);
         }
 
+        private bool CheckTableForDeletion()
+        {
+            if (selectedItem == null)
+            {
+                MessageBox.Show("Nincsen tábla kiválasztva!", "Hiba", MessageBoxButton.OK, MessageBoxImage.Error);
+                return false;
+            }
+            if (FitnessContext.IsTableImmutable(selectedItem.Tag.ToString()!))
+            {
+                MessageBox.Show("A tábla adatai nem törölhetőek!", "Hiba", MessageBoxButton.OK, MessageBoxImage.Error);
+                return false;
+            }
+            if (MainTable.SelectedItems.Count == 0)
+            {
+                MessageBox.Show("A tábla adatainak törléséhez válasszon ki legalább egy rekordot!", "Hiba",
+                    MessageBoxButton.OK, MessageBoxImage.Error);
+                return false;
+            }
+            return true;
+        }
+
         private void DeleteFromTable()
         {
             var items = (MainTable.ItemsSource as ICollection<object>)!;
@@ -165,22 +186,8 @@ namespace AdminPanel
 
         private void DeleteCommand_Executed(object sender, ExecutedRoutedEventArgs e)
         {
-            if (selectedItem == null)
-            {
-                MessageBox.Show("Nincsen tábla kiválasztva!", "Hiba", MessageBoxButton.OK, MessageBoxImage.Error);
+            if (!CheckTableForDeletion())
                 return;
-            }
-            if (FitnessContext.IsTableImmutable(selectedItem.Tag.ToString()!))
-            {
-                MessageBox.Show("A tábla adatai nem törölhetőek!", "Hiba", MessageBoxButton.OK, MessageBoxImage.Error);
-                return;
-            }
-            if (MainTable.SelectedItems.Count == 0)
-            {
-                MessageBox.Show("A tábla adatainak törléséhez válasszon ki legalább egy rekordot!", "Hiba",
-                    MessageBoxButton.OK, MessageBoxImage.Error);
-                return;
-            }
             DeleteFromTable();
         }
     }
