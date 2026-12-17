@@ -104,9 +104,9 @@ namespace AdminPanel
             ClearManuallyGeneratedTable();
             using var ctx = new FitnessContext();
             var set = ctx.GetSetByTableName(tableName) ?? throw new InvalidDataException("unknown table name");
-            var items = set.ToArray();
+            var items = set.ToList();
             MainTable.ItemsSource = items;
-            if (items.Length == 0)
+            if (items.Count == 0)
                 AddMissingColumns(set.GetType().GetGenericArguments()[0].GetProperties());
         }
 
@@ -152,9 +152,36 @@ namespace AdminPanel
             e.Column = CreateListBoxColumn(header, header);
         }
 
-        private void CommandBinding_Executed(object sender, ExecutedRoutedEventArgs e)
+        private void DeleteFromTable()
         {
+            var items = (MainTable.ItemsSource as ICollection<object>)!;
+            while (MainTable.SelectedItems.Count > 0)
+            {
+                var item = MainTable.SelectedItems[0]!;
+                items.Remove(item);
+                MainTable.Items.Refresh();
+            }
+        }
 
+        private void DeleteCommand_Executed(object sender, ExecutedRoutedEventArgs e)
+        {
+            if (selectedItem == null)
+            {
+                MessageBox.Show("Nincsen tábla kiválasztva!", "Hiba", MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
+            }
+            if (FitnessContext.IsTableImmutable(selectedItem.Tag.ToString()!))
+            {
+                MessageBox.Show("A tábla adatai nem törölhetőek!", "Hiba", MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
+            }
+            if (MainTable.SelectedItems.Count == 0)
+            {
+                MessageBox.Show("A tábla adatainak törléséhez válasszon ki legalább egy rekordot!", "Hiba",
+                    MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
+            }
+            DeleteFromTable();
         }
     }
 }

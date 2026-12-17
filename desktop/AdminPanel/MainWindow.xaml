@@ -7,7 +7,7 @@
         mc:Ignorable="d"
         Title="Admin Panel" Height="450" Width="800" Loaded="Window_Loaded">
     <Window.CommandBindings>
-        <CommandBinding Command="Delete" Executed="CommandBinding_Executed"/>
+        <CommandBinding Command="Delete" Executed="DeleteCommand_Executed"/>
     </Window.CommandBindings>
     <Window.InputBindings>
         <KeyBinding Key="Delete" Command="Delete"/>
@@ -22,7 +22,7 @@
                 <MenuItem x:Name="SaveTableMenu" Header="Tábla mentése" InputGestureText="Ctrl+S"/>
                 <Separator/>
                 <MenuItem x:Name="AddRecordMenu" Header="Rekord hozzáadása"/>
-                <MenuItem x:Name="DeleteRecordMenu" Header="Rekord törlése" InputGestureText="Delete"/>
+                <MenuItem x:Name="DeleteRecordMenu" Header="Rekord törlése" Command="Delete" InputGestureText="Delete"/>
                 <MenuItem x:Name="SearchRecordMenu" Header="Rekord keresése" InputGestureText="Ctrl+F"/>
                 <Separator/>
                 <MenuItem x:Name="ExitMenu" Header="Kilépés" Click="ExitMenu_Click" InputGestureText="Alt+F4"/>
@@ -32,6 +32,10 @@
         <Label x:Name="HelpLabel" Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="20"
                Content="Válasszon táblázatot a Táblák menüpontból!" Foreground="Gray"/>
         <DataGrid x:Name="MainTable" Grid.Row="1" Visibility="Hidden" IsReadOnly="True"
-                  AutoGeneratingColumn="MainTable_AutoGeneratingColumn"/>
+                  AutoGeneratingColumn="MainTable_AutoGeneratingColumn">
+            <DataGrid.CommandBindings>
+                <CommandBinding Command="Delete" Executed="DeleteCommand_Executed"/>
+            </DataGrid.CommandBindings>
+        </DataGrid>
     </Grid>
 </Window>
